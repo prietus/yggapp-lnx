@@ -118,7 +118,7 @@ peer list and the service protocol.
 - The Web directory is fetched over Yggdrasil. DNS for names in the directory never leaves the machine.
 - Your node keypair is generated on the machine and stays in `/var/lib/yggapp`.
 
-## License
+## Third-party software
 
 The code in this repository is MIT-licensed (see [LICENSE](LICENSE)). `yggkit/` is shared with the
 [Apple app](https://github.com/prietus/yggapp) and keeps its Go module path. The service statically links these
