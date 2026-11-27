@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=YggApp
+GenericName=Yggdrasil Network
+Comment=Connect to the Yggdrasil mesh network
+Exec=yggapp
+Icon=com.prietus.yggapp
+Terminal=false
+Categories=Network;GTK;
+Keywords=yggdrasil;mesh;vpn;ipv6;ygg;
+StartupNotify=true
+DBusActivatable=false
+Actions=connect;disconnect;
+
+[Desktop Action connect]
+Name=Connect
+Exec=gapplication action com.prietus.yggapp connect
+
+[Desktop Action disconnect]
+Name=Disconnect
+Exec=gapplication action com.prietus.yggapp disconnect

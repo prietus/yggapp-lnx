@@ -1,0 +1,54 @@
+# Maintainer: Prietus <prietus@live.com>
+pkgname=yggapp-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Desktop client for the Yggdrasil Network: tray app, public peer picker and .ygg names"
+arch=('x86_64' 'aarch64')
+url="https://github.com/prietus/yggapp-lnx"
+license=('MIT')
+depends=('gtk4' 'libadwaita' 'glib2' 'gcc-libs' 'glibc' 'systemd')
+makedepends=('cargo' 'go' 'git')
+optdepends=('wl-clipboard: copy the address from the tray menu on Wayland')
+provides=('yggapp')
+conflicts=('yggapp')
+# ring (TLS) does not link with makepkg's LTO flags.
+options=('!lto')
+source=("$pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$pkgname"
+  local version
+  version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+  printf '%s.r%s.g%s' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable GOPATH="$srcdir/gopath" GOFLAGS="-modcacherw"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+  (cd yggkit && go mod download)
+}
+
+build() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  export GOPATH="$srcdir/gopath" GOFLAGS="-mod=readonly -modcacherw"
+  make daemon
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$pkgname"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  export GOPATH="$srcdir/gopath" GOFLAGS="-mod=readonly -modcacherw"
+  (cd yggkit && go test ./...)
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

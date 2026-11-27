@@ -1,0 +1,16 @@
+# Build output
+/target/
+/build/
+
+# makepkg
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/arch/yggapp-git/
+/packaging/arch/*.pkg.tar.*
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
